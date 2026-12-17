@@ -29,7 +29,10 @@ export PATH="${HOME}/.local/bin:${PATH}"
 
 if [ -f "${DOTFILES_ROOT}/mise.toml" ]; then
 	mise trust "${DOTFILES_ROOT}/mise.toml" 2>/dev/null || mise trust -a 2>/dev/null || true
-	MISE_CONFIG_DIR="${DOTFILES_ROOT}" mise install
+	(
+		cd "${DOTFILES_ROOT}"
+		MISE_CONFIG_DIR="${DOTFILES_ROOT}" mise install
+	)
 fi
 
 # Shell: mise activation (append once)
@@ -52,15 +55,6 @@ git config --global init.defaultBranch main 2>/dev/null || true
 # Agent auth helpers
 if [ -f "${DOTFILES_ROOT}/scripts/grok-auth.sh" ]; then
 	link_path "${DOTFILES_ROOT}/scripts/grok-auth.sh" "${HOME}/.local/bin/hobo-grok-auth"
-fi
-
-# HoBo repo hook: refresh project tools when install runs from a checkout
-if [ -n "${HOBO_REPO_ROOT:-}" ] && [ -f "${HOBO_REPO_ROOT}/mise.toml" ]; then
-	mise trust "${HOBO_REPO_ROOT}/mise.toml" 2>/dev/null || true
-	(
-		cd "${HOBO_REPO_ROOT}"
-		mise install
-	)
 fi
 
 echo "dotfiles install: complete"

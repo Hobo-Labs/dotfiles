@@ -26,3 +26,5 @@ HoBo clones it from `scripts/bootstrap-dev.sh` via `HOBO_DOTFILES_REPO`.
 ```
 
 Idempotent: safe on every devcontainer postCreate and cloud agent boot.
+
+It installs only the tools in this repository's `mise.toml`, from this repository's folder. It never runs `mise install` in a HoBo checkout: HoBo's `scripts/dev/bootstrap.sh` installs the project tools itself with `mise install --locked`, so `mise.lock` stays as committed.
