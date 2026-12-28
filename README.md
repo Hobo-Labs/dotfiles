@@ -1,30 +1,29 @@
-# Hobo-Labs dotfiles (seed)
+# Hobo Labs dotfiles
 
-This directory is the **initial content** for [Hobo-Labs/dotfiles](https://github.com/Hobo-Labs/dotfiles). The cloud agent token could not create the org repository; after merge, push this tree to a new `Hobo-Labs/dotfiles` repo (or `Tyler-R-Kendrick/dotfiles` if org creation is blocked):
+Run `bash install.sh` to install the user tools in `mise.toml`, add shell activation, set Git’s default branch and link the Grok helper. HoBo’s development bootstrap clones this repository into `~/.hobo-dotfiles`. Project tool pins, source policies, session hooks and HoBo MCP servers stay in HoBo.
 
-```bash
-cd contrib/hobo-dotfiles-seed
-git init
-git add .
-git commit -m "chore: initial HoBo dotfiles (mise, shell, agent prefs)"
-gh repo create Hobo-Labs/dotfiles --public --source=. --remote=origin --push
+## Shared skills
+
+Review the skills before enabling them. Run `bash scripts/install-skills.sh` from this checkout or set `HOBO_INSTALL_AGENT_SKILLS=1` during installation. This links each skill into `~/.agents/skills` and `~/.claude/skills`. Existing files, directories and symlinks remain untouched. Keep this checkout in place for updates. Remove individual links to disable a skill.
+
+The shared collection includes engineering, writing, Ponytail and media skills. `skills-lock.json` records upstream sources for skills imported through the skills CLI. Run `bash scripts/test-skills.sh` to check installation in a temporary home.
+
+## Optional user settings
+
+Choose only the integrations you use. Run these commands outside any project. Installation of the shared skills does not enable plugins, hooks or external services.
+
+```sh
+claude plugin marketplace add obra/superpowers-marketplace
+claude plugin install superpowers@superpowers-marketplace
+rtk init -g --auto-patch
+claude mcp add --scope user --transport http higgsfield https://mcp.higgsfield.ai/mcp
 ```
 
-HoBo clones it from `scripts/bootstrap-dev.sh` via `HOBO_DOTFILES_REPO`.
+For Codex or Copilot, use the same plugin commands with the appropriate CLI. For Codex RTK hooks run `rtk init -g --codex`. For Cursor use `rtk init -g --agent cursor --auto-patch`.
 
-## What lives here vs HoBo
+Higgsfield requires OAuth and sends generation prompts to the provider. For optional memory, install gbrain and initialize it with `gbrain init --pglite` first. Local Ollama keeps embeddings on your machine. Remote embedding providers receive query text and may charge for use. Register only after choosing a provider.
 
-| Location | Contents |
-| --- | --- |
-| **dotfiles** | Shell hooks, git identity helpers, Grok subscription auth helper, optional agent CLIs (tgrep, rtk, uv), mise user tools |
-| **HoBo repo** | `mise.toml` / `mise.lock`, lint configs, `.mcp.json`, `.claude/settings.json`, project MCP, `AGENTS.md` |
-
-## Install
-
-```bash
-./install.sh
+```sh
+claude mcp add --scope user gbrain -- gbrain serve
+codex mcp add gbrain -- gbrain serve
 ```
-
-Idempotent: safe on every devcontainer postCreate and cloud agent boot.
-
-It installs only the tools in this repository's `mise.toml`, from this repository's folder. It never runs `mise install` in a HoBo checkout: HoBo's `scripts/dev/bootstrap.sh` installs the project tools itself with `mise install --locked`, so `mise.lock` stays as committed.
