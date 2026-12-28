@@ -57,4 +57,8 @@ if [ -f "${DOTFILES_ROOT}/scripts/grok-auth.sh" ]; then
 	link_path "${DOTFILES_ROOT}/scripts/grok-auth.sh" "${HOME}/.local/bin/hobo-grok-auth"
 fi
 
+if [[ "${HOBO_INSTALL_AGENT_SKILLS:-0}" == 1 ]]; then
+	bash "$DOTFILES_ROOT/scripts/install-skills.sh"
+fi
+
 echo "dotfiles install: complete"
